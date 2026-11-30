@@ -27,14 +27,40 @@
 ## Структура репозитория
 
 ```
-docs/                    дизайн-документы домашних заданий
+docs/                    дизайн-документы и отчёты домашних заданий
   ml_system_design_doc.md
+  eda_report.md
+scripts/                 скрипты анализа данных, обучения и валидации моделей
+reports/                 сгенерированные отчёты, графики, агрегаты
 pyproject.toml           конфигурация ruff
 .pre-commit-config.yaml  pre-commit hooks
 ```
 
 По мере выполнения следующих ДЗ сюда добавится код сервисов (`src/`),
 тесты и инфраструктурные файлы.
+
+## Воспроизведение ДЗ №3
+
+Готовый `crema_acoustic_features.csv` не лежит в репозитории - это
+сырые per-file признаки по CREMA-D, их нужно посчитать локально. Нужен
+собственный чек-аут [CREMA-D](https://github.com/CheyneyComputerScience/CREMA-D)
+(папка `VideoFlash` или `AudioWAV`) и `ffmpeg` в `PATH`.
+
+```sh
+pip install -e ".[audio,ml]"
+
+# извлечение признаков (подходит и VideoFlash, и AudioWAV)
+python scripts/extract_crema_acoustic_features.py \
+    --raw-dir /path/to/CREMA-D/AudioWAV \
+    --out-dir data/raw/crema_dev_server
+
+# обучение и валидация baseline/main моделей
+python scripts/train_emotion_models.py
+```
+
+Результат второй команды - `reports/hw3/model_results.json` и
+сопутствующие CSV/PNG, описанные в `docs/ml_system_design_doc.md`
+(Этап 2.3, раздел "Результаты обучения и валидации (ДЗ №3)").
 
 ## Окружение и качество кода
 
