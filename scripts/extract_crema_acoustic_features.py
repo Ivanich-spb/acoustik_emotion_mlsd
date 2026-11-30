@@ -1,12 +1,13 @@
 """Извлечение акустических признаков из CREMA-D.
 
-Ожидает локальный чек-аут CREMA-D (например, папку VideoFlash/AudioWAV
-из официального репозитория) и считает признаки без промежуточного
-сохранения WAV на диск (декодирование через ffmpeg-pipe).
+Ожидает локальный чек-аут CREMA-D и считает признаки без промежуточного
+сохранения WAV на диск (декодирование через ffmpeg-pipe). Подходит и папка
+VideoFlash (*.flv), и папка AudioWAV (*.wav) из официального репозитория -
+скрипт сам определяет, какие файлы там лежат.
 
 Пример запуска:
     python scripts/extract_crema_acoustic_features.py \\
-        --raw-dir /path/to/CREMA-D/VideoFlash \\
+        --raw-dir /path/to/CREMA-D/AudioWAV \\
         --out-dir data/raw/crema_dev_server --limit 50
 
 Требует extras: pip install -e ".[audio]"
@@ -133,14 +134,20 @@ def extract_one(path: Path):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--raw-dir", required=True, type=Path, help="Папка с *.flv/*.mp4 CREMA-D")
+    parser.add_argument(
+        "--raw-dir", required=True, type=Path, help="Папка с *.flv/*.mp4/*.wav CREMA-D"
+    )
     parser.add_argument("--out-dir", required=True, type=Path)
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--workers", type=int, default=8)
     args = parser.parse_args()
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    files = sorted(args.raw_dir.glob("*.flv")) or sorted(args.raw_dir.glob("*.mp4"))
+    files = (
+        sorted(args.raw_dir.glob("*.flv"))
+        or sorted(args.raw_dir.glob("*.mp4"))
+        or sorted(args.raw_dir.glob("*.wav"))
+    )
     if args.limit:
         files = files[: args.limit]
     print(f"Processing {len(files)} files with {args.workers} workers...", flush=True)
