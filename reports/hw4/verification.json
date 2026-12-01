@@ -1,0 +1,28 @@
+{
+  "feature_parity_files": 12,
+  "feature_max_abs_differences": [
+    5.684341886080802e-14,
+    1.9073486328125e-06,
+    4.470348358154297e-07,
+    3.552713678800501e-15,
+    2.384185791015625e-07,
+    4.76837158203125e-07,
+    3.552713678800501e-15,
+    9.536743146298932e-07,
+    3.552713678800501e-15,
+    2.842170943040401e-14,
+    1.9073486328125e-06,
+    1.4210854715202004e-14
+  ],
+  "http_offline_probability_matches": 3,
+  "different_inputs_different_predictions": true,
+  "malformed_wav_http_status": 422,
+  "service_counters": {
+    "completed": 3,
+    "invalid": 1,
+    "failed": 0,
+    "rejected": 0,
+    "active": 0,
+    "capacity": 2
+  }
+}

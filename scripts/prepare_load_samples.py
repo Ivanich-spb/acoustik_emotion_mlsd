@@ -1,0 +1,51 @@
+"""Подготовить открытые CREMA-D примеры для HTTP-нагрузки; аудио остаётся локально."""
+
+import argparse
+import subprocess
+from pathlib import Path
+
+import numpy as np
+import soundfile as sf
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--raw-dir", type=Path, required=True)
+    parser.add_argument("--out-dir", type=Path, required=True)
+    args = parser.parse_args()
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    paths = sorted(args.raw_dir.glob("*.flv")) or sorted(args.raw_dir.glob("*.wav"))
+    chosen = []
+    for emotion in ("ANG", "DIS", "FEA", "HAP", "NEU", "SAD"):
+        chosen.extend([p for p in paths if f"_{emotion}_" in p.stem][:2])
+    if len(chosen) != 12:
+        raise ValueError("Нужно хотя бы два файла каждого из шести классов CREMA-D")
+    for i, source in enumerate(chosen):
+        target = args.out_dir / f"sample_{i:02d}.wav"
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-v",
+                "error",
+                "-y",
+                "-i",
+                str(source),
+                "-ac",
+                "1",
+                "-ar",
+                "16000",
+                str(target),
+            ],
+            check=True,
+        )
+    y, sr = sf.read(args.out_dir / "sample_00.wav")
+    for directory, seconds in (("long_sample", 30), ("boundary_sample", 5)):
+        target_dir = args.out_dir.parent / directory
+        target_dir.mkdir(exist_ok=True)
+        target = np.tile(y, int(seconds * sr / len(y)) + 1)[: seconds * sr]
+        sf.write(target_dir / "sample.wav", target, sr)
+    print("Prepared 12 short clips and repeated clips of 5 and 30 seconds")
+
+
+if __name__ == "__main__":
+    main()

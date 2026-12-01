@@ -1,0 +1,9 @@
+.git
+.venv
+CLAUDE.md
+data
+models
+reports
+**/__pycache__
+*.log
+.env
