@@ -34,12 +34,12 @@ src/acoustik_emotion/     общие признаки и HTTP-сервис
 tests/                   проверки инференса и API
 reports/                 сгенерированные отчёты, графики, агрегаты
 pyproject.toml           пакет, зависимости и конфигурация ruff
-Dockerfile, compose.yaml запуск сервиса
+Dockerfile, compose.yaml запуск сервиса ДЗ №4
 requirements-hw4.txt      проверенные версии зависимостей (Python 3.13, Linux)
 .pre-commit-config.yaml  pre-commit hooks
 ```
 
-## Воспроизведение обучения
+## Воспроизведение ДЗ №3
 
 Готовый `crema_acoustic_features.csv` не лежит в репозитории - это
 сырые per-file признаки по CREMA-D, их нужно посчитать локально. Нужен
@@ -62,7 +62,7 @@ python scripts/train_emotion_models.py
 сопутствующие CSV/PNG, описанные в `docs/ml_system_design_doc.md`
 (Этап 2.3, раздел «Результаты обучения и валидации»).
 
-## Запуск сервиса
+## Запуск ДЗ №4
 
 Сервис принимает WAV-фрагмент речи и возвращает вероятности шести эмоций
 LightGBM. Текстовые эмоции и итоговая оценка стресса возвращаются как
@@ -81,8 +81,8 @@ pip install -r requirements-hw4.txt
 pip install --no-deps -e .
 ```
 
-Сначала получите CSV признаков по инструкции выше. После этого
-сохраните LightGBM с параметрами из отчёта об обучении:
+Сначала получите CSV признаков по инструкции ДЗ №3 выше. После этого
+сохраните LightGBM с параметрами из отчёта ДЗ №3:
 
 ```sh
 python scripts/export_emotion_model.py \
