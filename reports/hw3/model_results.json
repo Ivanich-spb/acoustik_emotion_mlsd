@@ -1,0 +1,73 @@
+{
+  "baseline_logreg": {
+    "macro_f1_mean": 0.5184985661792165,
+    "macro_f1_std": 0.024237351519943776,
+    "fold_scores": [
+      0.5090349559967815,
+      0.5541913461543392,
+      0.5393474968550556,
+      0.4910314183595619,
+      0.49888761353034455
+    ]
+  },
+  "main_lgbm": {
+    "macro_f1_mean": 0.5281069014749931,
+    "macro_f1_std": 0.011042686687680825,
+    "fold_scores": [
+      0.5106452299931337,
+      0.5342096997107864,
+      0.5441102219052208,
+      0.5252107355737669,
+      0.5263586201920578
+    ]
+  },
+  "main_lgbm_tuning": {
+    "search_space": [
+      {
+        "n_estimators": 200,
+        "learning_rate": 0.1,
+        "macro_f1_mean": 0.5230487214127405,
+        "macro_f1_std": 0.014050897727220575
+      },
+      {
+        "n_estimators": 300,
+        "learning_rate": 0.1,
+        "macro_f1_mean": 0.5270532104427653,
+        "macro_f1_std": 0.016232044521076495
+      },
+      {
+        "n_estimators": 200,
+        "learning_rate": 0.2,
+        "macro_f1_mean": 0.5172301672636881,
+        "macro_f1_std": 0.015088088356004527
+      },
+      {
+        "n_estimators": 300,
+        "learning_rate": 0.05,
+        "macro_f1_mean": 0.5254001084370951,
+        "macro_f1_std": 0.014141187104795505
+      },
+      {
+        "n_estimators": 500,
+        "learning_rate": 0.05,
+        "macro_f1_mean": 0.5281069014749931,
+        "macro_f1_std": 0.011042686687680825
+      }
+    ],
+    "selected": {
+      "n_estimators": 500,
+      "learning_rate": 0.05
+    }
+  },
+  "illustrative_pilot_correlation": {
+    "n": 6171,
+    "excluded_emotion": "disgust (arousal неоднозначен по EDA)",
+    "spearman_r": 0.5635407778901869,
+    "p_value": 0.0,
+    "note": "Иллюстративная проверка на CREMA-D: бинарная метка высокий/низкий arousal использована как суррогат экспертной оценки за отсутствием реальной разметки. Не является порогом для прод-пилота."
+  },
+  "n_samples": 7442,
+  "n_speakers": 91,
+  "n_features": 43,
+  "n_splits": 5
+}

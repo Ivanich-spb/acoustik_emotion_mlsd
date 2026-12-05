@@ -1,9 +1,28 @@
 [project]
 name = "acoustik-emotion-mlsd"
-version = "0.1.0"
+version = "0.2.0"
 description = "Учебный проект курса ML System Design: мониторинг стресса и эмоционального состояния по записям аудиозвонков"
 requires-python = ">=3.11"
 readme = "README.md"
+dependencies = [
+    "pandas",
+    "matplotlib",
+    "numpy",
+]
+
+[project.optional-dependencies]
+serve = ["fastapi", "uvicorn", "librosa==1.0.1", "soundfile", "lightgbm"]
+dev = ["pytest", "httpx", "ruff", "pre-commit"]
+audio = [
+    "librosa==1.0.1",
+    "soundfile",
+    "faster-whisper",
+]
+ml = [
+    "scikit-learn",
+    "scipy",
+    "lightgbm",
+]
 
 [tool.ruff]
 line-length = 100
@@ -25,3 +44,14 @@ ignore = []
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
