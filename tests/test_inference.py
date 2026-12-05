@@ -165,3 +165,39 @@ def test_model_roundtrip(tmp_path):
     (tmp_path / "model.txt.gz").write_bytes(b"corrupt")
     with pytest.raises(ValueError, match="checksum"):
         Predictor(tmp_path)
+
+
+@pytest.mark.parametrize(
+    "duration,window_lengths",
+    [(5.0, [5.0]), (5.01, [2.5] * 3), (10.0, [2.5] * 4), (30.0, [2.5] * 12)],
+)
+def test_predict_audio_averages_fixed_windows(duration, window_lengths):
+    class WindowPredictor(Predictor):
+        def __init__(self):
+            self.classes = ["neutral", "happy"]
+            self.version = "test"
+            self.durations = []
+
+        def predict_features(self, features):
+            self.durations.append(features["duration_s"])
+            return np.array([0.75, 0.25] if len(self.durations) == 1 else [0.25, 0.75])
+
+    predictor = WindowPredictor()
+    result = predictor.predict_audio(wav_bytes(duration=duration))
+    neutral = 0.25 + 0.5 / len(window_lengths)
+    assert predictor.durations == window_lengths
+    assert result["duration_s"] == duration
+    assert result["probabilities"] == pytest.approx({"neutral": neutral, "happy": 1 - neutral})
+    assert result["emotion"] == ("neutral" if duration <= 5 else "happy")
+
+
+def test_partial_window_keeps_end_of_recording():
+    from acoustik_emotion.predictor import inference_windows
+
+    samples = np.arange(80200)
+    windows = list(inference_windows(samples, sr=16000))
+
+    assert windows[0][0] == samples[0]
+    assert windows[-1][-1] == samples[-1]
+    assert all(len(window) == 40000 for window in windows)
+    assert all(right[0] <= left[-1] + 1 for left, right in zip(windows, windows[1:], strict=False))

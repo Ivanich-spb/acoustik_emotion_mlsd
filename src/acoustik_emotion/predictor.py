@@ -4,6 +4,7 @@ import gzip
 import hashlib
 import json
 from importlib.metadata import version
+from math import ceil
 from pathlib import Path
 
 import lightgbm as lgb
@@ -11,6 +12,22 @@ import numpy as np
 
 from acoustik_emotion.audio import decode_request
 from acoustik_emotion.features import FEATURE_NAMES, FEATURE_VERSION, extract_waveform
+
+WINDOW_THRESHOLD_S = 5.0
+WINDOW_DURATION_S = 2.5
+
+
+def inference_windows(y, sr):
+    if len(y) <= WINDOW_THRESHOLD_S * sr:
+        yield y
+        return
+
+    size = round(WINDOW_DURATION_S * sr)
+    count = ceil(len(y) / size)
+    # При остатке распределяем перекрытие по окнам, чтобы сохранить конец записи.
+    for i in range(count):
+        start = i * (len(y) - size) // (count - 1)
+        yield y[start : start + size]
 
 
 class Predictor:
@@ -50,11 +67,15 @@ class Predictor:
 
     def predict_audio(self, body):
         y, sr = decode_request(body)
-        features = extract_waveform(y, sr)
-        p = self.predict_features(features)
-        warnings = []
-        if not np.isfinite(features["pitch_mean_hz"]):
-            warnings.append("pitch_missing_imputed")
+        predictions = []
+        missing_pitch = False
+        for window in inference_windows(y, sr):
+            features = extract_waveform(window, sr)
+            predictions.append(self.predict_features(features))
+            if not np.isfinite(features["pitch_mean_hz"]):
+                missing_pitch = True
+        p = np.mean(predictions, axis=0)
+        warnings = ["pitch_missing_imputed"] if missing_pitch else []
         return {
             "emotion": self.classes[int(np.argmax(p))],
             "probabilities": dict(zip(self.classes, p.tolist(), strict=True)),

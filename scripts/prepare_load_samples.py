@@ -39,12 +39,16 @@ def main():
             check=True,
         )
     y, sr = sf.read(args.out_dir / "sample_00.wav")
-    for directory, seconds in (("long_sample", 30), ("boundary_sample", 5)):
+    for directory, seconds in (
+        ("boundary_sample", 5),
+        ("medium_sample", 10),
+        ("long_sample", 30),
+    ):
         target_dir = args.out_dir.parent / directory
         target_dir.mkdir(exist_ok=True)
         target = np.tile(y, int(seconds * sr / len(y)) + 1)[: seconds * sr]
         sf.write(target_dir / "sample.wav", target, sr)
-    print("Prepared 12 short clips and repeated clips of 5 and 30 seconds")
+    print("Prepared 12 short clips and repeated clips of 5, 10 and 30 seconds")
 
 
 if __name__ == "__main__":
