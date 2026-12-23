@@ -53,14 +53,17 @@ LOW_AROUSAL = {"sad", "neutral"}
 
 def load_features(path):
     df = pd.read_csv(path)
-    df["pitch_missing"] = df["pitch_mean_hz"].isna().astype(int)
+    df["pitch_missing"] = (~np.isfinite(df["pitch_mean_hz"])).astype(int)
     feature_cols = [c for c in df.columns if c not in NON_FEATURE_COLS]
-    # Единичные сбои извлечения (слишком короткий/тихий клип) закрываем медианой
-    # по всей выборке - сам факт сбоя для pitch уже отражён в pitch_missing.
-    for col in feature_cols:
-        if df[col].isna().any():
-            df[col] = df[col].fillna(df[col].median())
+    df[feature_cols] = df[feature_cols].replace([np.inf, -np.inf], np.nan)
     return df, feature_cols
+
+
+def impute_fold(train, validation):
+    medians = train.median()
+    if medians.isna().any():
+        raise ValueError("В обучающей части есть полностью пустые признаки")
+    return train.fillna(medians), validation.fillna(medians)
 
 
 def evaluate(model, x, y, groups, n_splits):
@@ -68,32 +71,53 @@ def evaluate(model, x, y, groups, n_splits):
     fold_scores = []
     oof_pred = np.empty(len(y), dtype=object)
     for train_idx, test_idx in cv.split(x, y, groups):
-        model.fit(x.iloc[train_idx], y.iloc[train_idx])
-        pred = model.predict(x.iloc[test_idx])
+        train, test = impute_fold(x.iloc[train_idx], x.iloc[test_idx])
+        model.fit(train, y.iloc[train_idx])
+        pred = model.predict(test)
         oof_pred[test_idx] = pred
         fold_scores.append(f1_score(y.iloc[test_idx], pred, average="macro"))
     return np.array(fold_scores), oof_pred
 
 
+def make_lgbm(params):
+    return lgb.LGBMClassifier(
+        random_state=0, class_weight="balanced", verbose=-1, n_jobs=2, **params
+    )
+
+
 def select_lgbm_config(x, y, groups, n_splits):
-    """Перебор нескольких конфигураций LightGBM на той же GroupKFold-валидации,
-    что и финальная оценка - критерий отбора (macro-F1) тот же, что и итоговая
-    метрика, чтобы не подбирать модель под метрику, которая потом не проверяется.
-    """
+    """Подбор параметров по macro-F1 на групповых фолдах обучающей части."""
     log = []
-    best = None
     for params in LGBM_SEARCH_SPACE:
-        model = lgb.LGBMClassifier(random_state=0, class_weight="balanced", verbose=-1, **params)
-        scores, _ = evaluate(model, x, y, groups, n_splits)
-        entry = {
-            **params,
-            "macro_f1_mean": float(scores.mean()),
-            "macro_f1_std": float(scores.std()),
-        }
-        log.append(entry)
-        if best is None or entry["macro_f1_mean"] > best["macro_f1_mean"]:
-            best = entry
-    return best, log
+        scores, _ = evaluate(make_lgbm(params), x, y, groups, n_splits)
+        log.append(
+            {
+                **params,
+                "macro_f1_mean": float(scores.mean()),
+                "macro_f1_std": float(scores.std()),
+            }
+        )
+    best = max(log, key=lambda row: row["macro_f1_mean"])
+    return {key: best[key] for key in LGBM_SEARCH_SPACE[0]}, log
+
+
+def evaluate_nested_lgbm(x, y, groups, n_splits, inner_splits):
+    scores = []
+    oof_pred = np.empty(len(y), dtype=object)
+    selected = []
+    for train_idx, test_idx in GroupKFold(n_splits).split(x, y, groups):
+        train_x, train_y = x.iloc[train_idx], y.iloc[train_idx]
+        params, log = select_lgbm_config(train_x, train_y, groups.iloc[train_idx], inner_splits)
+        train, test = impute_fold(train_x, x.iloc[test_idx])
+        model = make_lgbm(params)
+        model.fit(train, train_y)
+        pred = model.predict(test)
+        oof_pred[test_idx] = pred
+        score = f1_score(y.iloc[test_idx], pred, average="macro")
+        scores.append(score)
+        selected.append({"selected": params, "search_space": log})
+        print(f"Outer fold {len(scores)}: macro-F1={score:.4f}, {params}", flush=True)
+    return np.array(scores), oof_pred, selected
 
 
 def weighted_aggregation_score(df):
@@ -144,7 +168,10 @@ def main():
     )
     parser.add_argument("--out-dir", default="reports/hw3")
     parser.add_argument("--n-splits", type=int, default=5)
+    parser.add_argument("--inner-splits", type=int, default=3)
     args = parser.parse_args()
+    if args.n_splits < 2 or args.inner_splits < 2:
+        parser.error("Для валидации нужно хотя бы два фолда")
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -154,38 +181,35 @@ def main():
     y = df["emotion"]
     groups = df["actor_id"]
 
-    best_lgbm_config, lgbm_tuning_log = select_lgbm_config(x, y, groups, args.n_splits)
-    selected_params = {
-        k: v for k, v in best_lgbm_config.items() if k not in ("macro_f1_mean", "macro_f1_std")
-    }
-
-    models = {
-        "baseline_logreg": Pipeline(
-            [
-                ("scale", StandardScaler()),
-                ("clf", LogisticRegression(max_iter=2000, class_weight="balanced")),
-            ]
-        ),
-        "main_lgbm": lgb.LGBMClassifier(
-            random_state=0, class_weight="balanced", verbose=-1, **selected_params
-        ),
-    }
+    baseline = Pipeline(
+        [
+            ("scale", StandardScaler()),
+            ("clf", LogisticRegression(max_iter=2000, class_weight="balanced")),
+        ]
+    )
+    baseline_scores, baseline_pred = evaluate(baseline, x, y, groups, args.n_splits)
+    main_scores, main_pred, outer_tuning = evaluate_nested_lgbm(
+        x, y, groups, args.n_splits, args.inner_splits
+    )
+    # Выбор параметров для финального обучения на всей доступной выборке.
+    selected_params, lgbm_tuning_log = select_lgbm_config(x, y, groups, args.inner_splits)
+    final_x, _ = impute_fold(x, x)
+    main_model_fitted = make_lgbm(selected_params).fit(final_x, y)
 
     labels = sorted(y.unique())
-    per_class_f1 = {}
     results = {}
-    main_model_fitted = None
-    for name, model in models.items():
-        scores, oof_pred = evaluate(model, x, y, groups, args.n_splits)
+    per_class_f1 = {}
+    for name, scores, oof_pred in [
+        ("baseline_logreg", baseline_scores, baseline_pred),
+        ("main_lgbm", main_scores, main_pred),
+    ]:
         results[name] = {
             "macro_f1_mean": float(scores.mean()),
             "macro_f1_std": float(scores.std()),
             "fold_scores": [float(s) for s in scores],
         }
         per_class_f1[name] = f1_score(y, oof_pred, labels=labels, average=None)
-        if name == "main_lgbm":
-            plot_confusion_matrix(y, oof_pred, labels, out_dir / "main_model_confusion_matrix.png")
-            main_model_fitted = model.fit(x, y)
+    plot_confusion_matrix(y, main_pred, labels, out_dir / "main_model_confusion_matrix.png")
 
     per_class_df = pd.DataFrame(per_class_f1, index=labels)
     per_class_df.index.name = "emotion"
@@ -196,8 +220,16 @@ def main():
     ).sort_values("importance", ascending=False)
     importance_df.to_csv(out_dir / "main_model_feature_importance.csv", index=False)
 
-    results["main_lgbm_tuning"] = {"search_space": lgbm_tuning_log, "selected": selected_params}
-    results["illustrative_pilot_correlation"] = illustrative_pilot_correlation(df)
+    results["main_lgbm_tuning"] = {
+        "search_space": lgbm_tuning_log,
+        "selected": selected_params,
+        "outer_folds": outer_tuning,
+        "inner_splits": args.inner_splits,
+    }
+    # Описательная проверка агрегации использует всю выборку отдельно от CV.
+    results["illustrative_pilot_correlation"] = illustrative_pilot_correlation(
+        df.fillna(x.median())
+    )
     results["n_samples"] = int(len(df))
     results["n_speakers"] = int(groups.nunique())
     results["n_features"] = len(feature_cols)
