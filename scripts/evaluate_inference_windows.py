@@ -178,7 +178,9 @@ def main():
     parser.add_argument("--features-csv", type=Path, required=True)
     parser.add_argument("--audio-dir", type=Path, required=True)
     parser.add_argument("--config", type=Path, default=Path("reports/hw3/model_results.json"))
-    parser.add_argument("--out", type=Path, default=Path("reports/hw4/window_quality.json"))
+    parser.add_argument(
+        "--out", type=Path, default=Path("reports/hw4/window_weighted_quality.json")
+    )
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--actors-per-fold", type=int, default=4)

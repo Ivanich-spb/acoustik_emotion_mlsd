@@ -1,0 +1,188 @@
+{
+  "cpu_limit": 2,
+  "memory_gib": 2,
+  "scenarios": [
+    {
+      "sample_count": 12,
+      "duration_min_s": 1.619625,
+      "duration_max_s": 2.377125,
+      "scenario": "load",
+      "uniform": {
+        "clients": 2,
+        "requests": 24,
+        "successes": 24,
+        "elapsed_s": 5.205586542375386,
+        "success_rps": 4.610431467161518,
+        "status_counts": {
+          "200": 24
+        },
+        "invalid_200": 0,
+        "p50_s": 0.4161234493367374,
+        "p95_s": 0.5576839518267661,
+        "max_s": 0.6001499472185969,
+        "audio_seconds_per_wall_second": 9.22343228935942
+      },
+      "weighted": {
+        "clients": 2,
+        "requests": 24,
+        "successes": 24,
+        "elapsed_s": 5.448426425457001,
+        "success_rps": 4.4049415603491315,
+        "status_counts": {
+          "200": 24
+        },
+        "invalid_200": 0,
+        "p50_s": 0.44053282076492906,
+        "p95_s": 0.5578332941047845,
+        "max_s": 0.618684028275311,
+        "audio_seconds_per_wall_second": 8.812337957921997
+      }
+    },
+    {
+      "sample_count": 1,
+      "duration_min_s": 5.0,
+      "duration_max_s": 5.0,
+      "scenario": "boundary_sample",
+      "uniform": {
+        "clients": 2,
+        "requests": 24,
+        "successes": 24,
+        "elapsed_s": 9.511835373938084,
+        "success_rps": 2.5231723486046347,
+        "status_counts": {
+          "200": 24
+        },
+        "invalid_200": 0,
+        "p50_s": 0.7830874635837972,
+        "p95_s": 0.940005612373352,
+        "max_s": 1.0849553691223264,
+        "audio_seconds_per_wall_second": 12.615861743023174
+      },
+      "weighted": {
+        "clients": 2,
+        "requests": 24,
+        "successes": 24,
+        "elapsed_s": 9.390771985985339,
+        "success_rps": 2.555700429721569,
+        "status_counts": {
+          "200": 24
+        },
+        "invalid_200": 0,
+        "p50_s": 0.7530871294438839,
+        "p95_s": 0.9893573524896052,
+        "max_s": 1.0157049903646111,
+        "audio_seconds_per_wall_second": 12.778502148607844
+      }
+    },
+    {
+      "sample_count": 1,
+      "duration_min_s": 10.0,
+      "duration_max_s": 10.0,
+      "scenario": "medium_sample",
+      "uniform": {
+        "clients": 2,
+        "requests": 24,
+        "successes": 24,
+        "elapsed_s": 21.805500591173768,
+        "success_rps": 1.1006397170131696,
+        "status_counts": {
+          "200": 24
+        },
+        "invalid_200": 0,
+        "p50_s": 1.8382029994390905,
+        "p95_s": 1.9700307317543775,
+        "max_s": 2.0839702459052205,
+        "audio_seconds_per_wall_second": 11.006397170131697
+      },
+      "weighted": {
+        "clients": 2,
+        "requests": 24,
+        "successes": 24,
+        "elapsed_s": 21.397930543869734,
+        "success_rps": 1.1216037901794074,
+        "status_counts": {
+          "200": 24
+        },
+        "invalid_200": 0,
+        "p50_s": 1.7351359762251377,
+        "p95_s": 1.9978372638113795,
+        "max_s": 2.1342269983142614,
+        "audio_seconds_per_wall_second": 11.216037901794072
+      }
+    },
+    {
+      "sample_count": 1,
+      "duration_min_s": 30.0,
+      "duration_max_s": 30.0,
+      "scenario": "long_sample",
+      "uniform": {
+        "clients": 1,
+        "requests": 12,
+        "successes": 12,
+        "elapsed_s": 33.01117907091975,
+        "success_rps": 0.3635132199979811,
+        "status_counts": {
+          "200": 12
+        },
+        "invalid_200": 0,
+        "p50_s": 2.747468050569296,
+        "p95_s": 2.8547507317271084,
+        "max_s": 2.8873544754460454,
+        "audio_seconds_per_wall_second": 10.905396599939431
+      },
+      "weighted": {
+        "clients": 1,
+        "requests": 12,
+        "successes": 12,
+        "elapsed_s": 33.51023069396615,
+        "success_rps": 0.358099593810338,
+        "status_counts": {
+          "200": 12
+        },
+        "invalid_200": 0,
+        "p50_s": 2.7570955152623355,
+        "p95_s": 2.9709483709186317,
+        "max_s": 2.9874728294089437,
+        "audio_seconds_per_wall_second": 10.74298781431014
+      }
+    },
+    {
+      "sample_count": 1,
+      "duration_min_s": 10.0,
+      "duration_max_s": 10.0,
+      "scenario": "pause_sample",
+      "uniform": {
+        "clients": 2,
+        "requests": 24,
+        "successes": 24,
+        "elapsed_s": 20.384867452085018,
+        "success_rps": 1.1773439320325438,
+        "status_counts": {
+          "200": 24
+        },
+        "invalid_200": 0,
+        "p50_s": 1.69396250275895,
+        "p95_s": 1.8619596449658273,
+        "max_s": 1.89763955026865,
+        "audio_seconds_per_wall_second": 11.773439320325439
+      },
+      "weighted": {
+        "clients": 2,
+        "requests": 24,
+        "successes": 24,
+        "elapsed_s": 20.385316002182662,
+        "success_rps": 1.177318026241551,
+        "status_counts": {
+          "200": 24
+        },
+        "invalid_200": 0,
+        "p50_s": 1.6743601690977812,
+        "p95_s": 1.8727490010205656,
+        "max_s": 1.875406633131206,
+        "audio_seconds_per_wall_second": 11.773180262415512
+      }
+    }
+  ],
+  "model_version": "e72104f6225e0282",
+  "method": "closed-loop; warm; no retries"
+}

@@ -1,0 +1,131 @@
+{
+  "seed": 42,
+  "actors_per_fold_limit": 4,
+  "actors": 20,
+  "cases_per_variant": 120,
+  "threshold_s": 5.0,
+  "window_s": 2.5,
+  "window_weights": "sqrt(rms_mean)",
+  "pause_scenario": "every second window replaced with digital silence",
+  "params_source": "nested outer fold selections",
+  "folds": [
+    {
+      "actors": 4,
+      "cases": 24,
+      "selected": {
+        "n_estimators": 300,
+        "learning_rate": 0.05
+      },
+      "macro_f1": {
+        "short_original": 0.39304029304029303,
+        "10s_full": 0.3242424242424242,
+        "10s_windows": 0.46978021978021983,
+        "10s_weighted": 0.46978021978021983,
+        "30s_full": 0.42810457516339867,
+        "30s_windows": 0.38888888888888884,
+        "30s_weighted": 0.42063492063492053,
+        "10s_pause_windows": 0.047619047619047616,
+        "10s_pause_weighted": 0.4282106782106782,
+        "30s_pause_windows": 0.047619047619047616,
+        "30s_pause_weighted": 0.46837606837606843
+      }
+    },
+    {
+      "actors": 4,
+      "cases": 24,
+      "selected": {
+        "n_estimators": 500,
+        "learning_rate": 0.05
+      },
+      "macro_f1": {
+        "short_original": 0.5304232804232805,
+        "10s_full": 0.3767676767676767,
+        "10s_windows": 0.5701566951566951,
+        "10s_weighted": 0.5701566951566951,
+        "30s_full": 0.34931669637551993,
+        "30s_windows": 0.8064814814814815,
+        "30s_weighted": 0.8657407407407408,
+        "10s_pause_windows": 0.047619047619047616,
+        "10s_pause_weighted": 0.5583333333333333,
+        "30s_pause_windows": 0.047619047619047616,
+        "30s_pause_weighted": 0.652958152958153
+      }
+    },
+    {
+      "actors": 4,
+      "cases": 24,
+      "selected": {
+        "n_estimators": 300,
+        "learning_rate": 0.05
+      },
+      "macro_f1": {
+        "short_original": 0.5793650793650794,
+        "10s_full": 0.47115107115107113,
+        "10s_windows": 0.6814814814814815,
+        "10s_weighted": 0.6814814814814815,
+        "30s_full": 0.51005291005291,
+        "30s_windows": 0.7883597883597883,
+        "30s_weighted": 0.7883597883597883,
+        "10s_pause_windows": 0.047619047619047616,
+        "10s_pause_weighted": 0.6007936507936508,
+        "30s_pause_windows": 0.047619047619047616,
+        "30s_pause_weighted": 0.7685185185185185
+      }
+    },
+    {
+      "actors": 4,
+      "cases": 24,
+      "selected": {
+        "n_estimators": 500,
+        "learning_rate": 0.05
+      },
+      "macro_f1": {
+        "short_original": 0.45039682539682535,
+        "10s_full": 0.3852924852924853,
+        "10s_windows": 0.5919793169793169,
+        "10s_weighted": 0.6961640211640211,
+        "30s_full": 0.273015873015873,
+        "30s_windows": 0.6092592592592593,
+        "30s_weighted": 0.6378306878306877,
+        "10s_pause_windows": 0.047619047619047616,
+        "10s_pause_weighted": 0.6509259259259259,
+        "30s_pause_windows": 0.047619047619047616,
+        "30s_pause_weighted": 0.6259259259259259
+      }
+    },
+    {
+      "actors": 4,
+      "cases": 24,
+      "selected": {
+        "n_estimators": 300,
+        "learning_rate": 0.1
+      },
+      "macro_f1": {
+        "short_original": 0.49145299145299143,
+        "10s_full": 0.43915343915343913,
+        "10s_windows": 0.5747863247863247,
+        "10s_weighted": 0.6263736263736263,
+        "30s_full": 0.4132936507936508,
+        "30s_windows": 0.6793650793650793,
+        "30s_weighted": 0.6793650793650793,
+        "10s_pause_windows": 0.047619047619047616,
+        "10s_pause_weighted": 0.5827228327228327,
+        "30s_pause_windows": 0.047619047619047616,
+        "30s_pause_weighted": 0.7123015873015873
+      }
+    }
+  ],
+  "pooled_macro_f1": {
+    "short_original": 0.5054346242387154,
+    "10s_full": 0.41311249137336087,
+    "10s_windows": 0.586163651761355,
+    "10s_weighted": 0.6174687525576719,
+    "30s_full": 0.41420314253647583,
+    "30s_windows": 0.6655204182113528,
+    "30s_weighted": 0.689522091913901,
+    "10s_pause_windows": 0.047619047619047616,
+    "10s_pause_weighted": 0.574225019242159,
+    "30s_pause_windows": 0.047619047619047616,
+    "30s_pause_weighted": 0.648656309162225
+  }
+}

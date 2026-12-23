@@ -25,7 +25,7 @@ def main():
     args = parser.parse_args()
     df = pd.read_csv(args.features_csv)
     columns = FEATURE_NAMES + ["pitch_missing"]
-    df["pitch_missing"] = df.pitch_mean_hz.isna().astype(int)
+    df["pitch_missing"] = (~np.isfinite(df.pitch_mean_hz)).astype(int)
     x = df[columns].replace([np.inf, -np.inf], np.nan)
     medians = x.median()
     if medians.isna().any():
