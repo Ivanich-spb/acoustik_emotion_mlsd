@@ -15,6 +15,9 @@ from acoustik_emotion.features import FEATURE_NAMES, FEATURE_VERSION, extract_wa
 
 WINDOW_THRESHOLD_S = 5.0
 WINDOW_DURATION_S = 2.5
+SPECTRAL_FEATURE_NAMES = tuple(
+    name for name in FEATURE_NAMES if name.startswith(("mfcc", "spectral_"))
+)
 
 
 def inference_windows(y, sr):
@@ -28,6 +31,17 @@ def inference_windows(y, sr):
     for i in range(count):
         start = i * (len(y) - size) // (count - 1)
         yield y[start : start + size]
+
+
+def aggregate_window_probabilities(probabilities, rms_values):
+    if len(probabilities) == 1:
+        return np.asarray(probabilities[0])
+
+    rms = np.asarray(rms_values, dtype=float)
+    weights = np.sqrt(np.where(np.isfinite(rms) & (rms > 0), rms, 0.0))
+    if weights.sum() == 0:
+        return np.mean(probabilities, axis=0)
+    return np.average(probabilities, axis=0, weights=weights)
 
 
 class Predictor:
@@ -68,14 +82,21 @@ class Predictor:
     def predict_audio(self, body):
         y, sr = decode_request(body)
         predictions = []
+        rms_values = []
         missing_pitch = False
+        missing_spectral = False
         for window in inference_windows(y, sr):
             features = extract_waveform(window, sr)
             predictions.append(self.predict_features(features))
+            rms_values.append(features["rms_mean"])
             if not np.isfinite(features["pitch_mean_hz"]):
                 missing_pitch = True
-        p = np.mean(predictions, axis=0)
+            if any(not np.isfinite(features[name]) for name in SPECTRAL_FEATURE_NAMES):
+                missing_spectral = True
+        p = aggregate_window_probabilities(predictions, rms_values)
         warnings = ["pitch_missing_imputed"] if missing_pitch else []
+        if missing_spectral:
+            warnings.append("spectral_features_missing_imputed")
         return {
             "emotion": self.classes[int(np.argmax(p))],
             "probabilities": dict(zip(self.classes, p.tolist(), strict=True)),

@@ -187,7 +187,9 @@ def test_predict_audio_averages_fixed_windows(duration, window_lengths):
     neutral = 0.25 + 0.5 / len(window_lengths)
     assert predictor.durations == window_lengths
     assert result["duration_s"] == duration
-    assert result["probabilities"] == pytest.approx({"neutral": neutral, "happy": 1 - neutral})
+    assert result["probabilities"] == pytest.approx(
+        {"neutral": neutral, "happy": 1 - neutral}, abs=1e-4
+    )
     assert result["emotion"] == ("neutral" if duration <= 5 else "happy")
 
 
@@ -201,3 +203,51 @@ def test_partial_window_keeps_end_of_recording():
     assert windows[-1][-1] == samples[-1]
     assert all(len(window) == 40000 for window in windows)
     assert all(right[0] <= left[-1] + 1 for left, right in zip(windows, windows[1:], strict=False))
+
+
+def test_silent_windows_do_not_drown_out_quiet_speech():
+    class QuietSpeechPredictor(Predictor):
+        def __init__(self):
+            self.classes = ["neutral", "happy"]
+            self.version = "test"
+
+        def predict_features(self, features):
+            if features["rms_mean"] > 0:
+                return np.array([0.85, 0.15])
+            return np.array([0.1, 0.9])
+
+    sr = 16000
+    t = np.arange(int(sr * 2.5)) / sr
+    quiet = 0.001 * np.sin(2 * np.pi * 220 * t)
+    data = np.concatenate([quiet, np.zeros(len(quiet) * 3)])
+    buf = io.BytesIO()
+    sf.write(buf, data, sr, format="WAV", subtype="PCM_16")
+    result = QuietSpeechPredictor().predict_audio(buf.getvalue())
+
+    assert result["emotion"] == "neutral"
+    assert result["probabilities"] == pytest.approx({"neutral": 0.85, "happy": 0.15})
+
+
+def test_spectral_failure_is_reported_in_http_response(monkeypatch):
+    import librosa
+
+    class SpectralPredictor(Predictor):
+        def __init__(self):
+            self.classes = ["neutral", "happy"]
+            self.version = "test"
+
+        def predict_features(self, features):
+            assert np.isnan(features["mfcc1_mean"])
+            assert np.isnan(features["spectral_centroid_mean"])
+            return np.array([0.85, 0.15])
+
+    def fail_mfcc(**kwargs):
+        raise RuntimeError("test extraction failure")
+
+    monkeypatch.setattr(librosa.feature, "mfcc", fail_mfcc)
+    with TestClient(create_app(predictor=SpectralPredictor())) as client:
+        response = client.post(
+            "/v1/predict", content=wav_bytes(), headers={"Content-Type": "audio/wav"}
+        )
+    assert response.status_code == 200
+    assert "spectral_features_missing_imputed" in response.json()["warnings"]

@@ -3,6 +3,7 @@
 import argparse
 import json
 from concurrent.futures import ProcessPoolExecutor
+from functools import lru_cache
 from pathlib import Path
 
 import lightgbm as lgb
@@ -13,9 +14,26 @@ from sklearn.metrics import f1_score
 from sklearn.model_selection import GroupKFold
 
 from acoustik_emotion.features import FEATURE_NAMES, extract_waveform
-from acoustik_emotion.predictor import WINDOW_DURATION_S, WINDOW_THRESHOLD_S, inference_windows
+from acoustik_emotion.predictor import (
+    WINDOW_DURATION_S,
+    WINDOW_THRESHOLD_S,
+    aggregate_window_probabilities,
+    inference_windows,
+)
 
-VARIANTS = ("short_original", "10s_full", "10s_windows", "30s_full", "30s_windows")
+VARIANTS = {
+    "short_original": ("short_original", False),
+    "10s_full": ("10s_full", False),
+    "10s_windows": ("10s_windows", False),
+    "10s_weighted": ("10s_windows", True),
+    "30s_full": ("30s_full", False),
+    "30s_windows": ("30s_windows", False),
+    "30s_weighted": ("30s_windows", True),
+    "10s_pause_windows": ("10s_pause_windows", False),
+    "10s_pause_weighted": ("10s_pause_windows", True),
+    "30s_pause_windows": ("30s_pause_windows", False),
+    "30s_pause_weighted": ("30s_pause_windows", True),
+}
 COLUMNS = FEATURE_NAMES + ["pitch_missing"]
 
 
@@ -23,6 +41,11 @@ def feature_table(records):
     df = pd.DataFrame(records)
     df["pitch_missing"] = (~np.isfinite(df.pitch_mean_hz)).astype(int)
     return df[COLUMNS].replace([np.inf, -np.inf], np.nan)
+
+
+@lru_cache(maxsize=1)
+def silence_features(sr):
+    return extract_waveform(np.zeros(round(WINDOW_DURATION_S * sr), dtype=np.float32), sr)
 
 
 def extract_case(paths):
@@ -46,6 +69,12 @@ def extract_case(paths):
     }
     # Для 10 секунд окна совпадают с первыми четырьмя окнами 30-секундного входа.
     features["10s_windows"] = features["30s_windows"][: round(10 / WINDOW_DURATION_S)]
+    # Половину окон заменяем цифровой тишиной, сохраняя исходную длительность и метку.
+    for duration in ("10s", "30s"):
+        features[f"{duration}_pause_windows"] = [
+            silence_features(sr) if i % 2 else row
+            for i, row in enumerate(features[f"{duration}_windows"])
+        ]
     return features
 
 
@@ -68,10 +97,11 @@ def choose_cases(validation, audio_paths, rng, actors_per_fold, classes):
 
 
 def evaluate(args):
-    df = pd.read_csv(args.features_csv).sort_values("file").reset_index(drop=True)
+    df = pd.read_csv(args.features_csv)
     x = feature_table(df)
     classes = sorted(df.emotion.unique())
-    params = json.loads(args.config.read_text())["main_lgbm_tuning"]["selected"]
+    config = json.loads(args.config.read_text())
+    outer_folds = config["main_lgbm_tuning"]["outer_folds"]
     audio_paths = {
         path.stem: path
         for path in sorted(args.audio_dir.iterdir())
@@ -82,7 +112,9 @@ def evaluate(args):
     all_labels = []
     all_predictions = {name: [] for name in VARIANTS}
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
-        for train, validation in GroupKFold(5).split(x, groups=df.actor_id):
+        splits = GroupKFold(config["n_splits"]).split(x, df.emotion, df.actor_id)
+        for (train, validation), fold_config in zip(splits, outer_folds, strict=True):
+            params = fold_config["selected"]
             medians = x.iloc[train].median()
             model = lgb.LGBMClassifier(
                 **params, random_state=0, class_weight="balanced", n_jobs=1, verbosity=-1
@@ -92,15 +124,26 @@ def evaluate(args):
                 df.iloc[validation], audio_paths, rng, args.actors_per_fold, classes
             )
             case_features = list(pool.map(extract_case, jobs))
-            actor_scores = {"actors": actor_count, "cases": len(labels), "macro_f1": {}}
-            for name in VARIANTS:
-                cases = [features[name] for features in case_features]
+            actor_scores = {
+                "actors": actor_count,
+                "cases": len(labels),
+                "selected": params,
+                "macro_f1": {},
+            }
+            for name, (source, weighted) in VARIANTS.items():
+                cases = [features[source] for features in case_features]
                 flat = [row for case in cases for row in case]
                 p = model.predict_proba(feature_table(flat).fillna(medians))
                 boundaries = np.cumsum([len(case) for case in cases])[:-1]
-                predictions = [
-                    model.classes_[batch.mean(axis=0).argmax()] for batch in np.split(p, boundaries)
-                ]
+                predictions = []
+                for batch, case in zip(np.split(p, boundaries), cases, strict=True):
+                    if weighted:
+                        probabilities = aggregate_window_probabilities(
+                            batch, [row["rms_mean"] for row in case]
+                        )
+                    else:
+                        probabilities = batch.mean(axis=0)
+                    predictions.append(model.classes_[probabilities.argmax()])
                 actor_scores["macro_f1"][name] = f1_score(
                     labels, predictions, labels=classes, average="macro"
                 )
@@ -116,6 +159,9 @@ def evaluate(args):
         "cases_per_variant": len(all_labels),
         "threshold_s": WINDOW_THRESHOLD_S,
         "window_s": WINDOW_DURATION_S,
+        "window_weights": "sqrt(rms_mean)",
+        "pause_scenario": "every second window replaced with digital silence",
+        "params_source": "nested outer fold selections",
         "folds": fold_results,
         "pooled_macro_f1": {
             name: f1_score(all_labels, pred, labels=classes, average="macro")

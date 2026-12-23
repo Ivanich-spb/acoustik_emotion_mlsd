@@ -48,7 +48,14 @@ def main():
         target_dir.mkdir(exist_ok=True)
         target = np.tile(y, int(seconds * sr / len(y)) + 1)[: seconds * sr]
         sf.write(target_dir / "sample.wav", target, sr)
-    print("Prepared 12 short clips and repeated clips of 5, 10 and 30 seconds")
+    medium, sr = sf.read(args.out_dir.parent / "medium_sample" / "sample.wav")
+    window = round(2.5 * sr)
+    for start in range(window, len(medium), 2 * window):
+        medium[start : start + window] = 0
+    pause_dir = args.out_dir.parent / "pause_sample"
+    pause_dir.mkdir(exist_ok=True)
+    sf.write(pause_dir / "sample.wav", medium, sr)
+    print("Prepared 12 short clips and tests of 5, 10 and 30 seconds, including pauses")
 
 
 if __name__ == "__main__":
