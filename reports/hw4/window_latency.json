@@ -1,0 +1,148 @@
+{
+  "cpu_limit": 2,
+  "memory_gib": 2,
+  "scenarios": [
+    {
+      "sample_count": 12,
+      "duration_min_s": 1.619625,
+      "duration_max_s": 2.377125,
+      "full": {
+        "clients": 2,
+        "requests": 24,
+        "successes": 24,
+        "elapsed_s": 4.683904602192342,
+        "success_rps": 5.1239301476735015,
+        "status_counts": {
+          "200": 24
+        },
+        "invalid_200": 0,
+        "p50_s": 0.38109734770841897,
+        "p95_s": 0.42987676588818424,
+        "max_s": 0.5129518699832261,
+        "audio_seconds_per_wall_second": 10.250715818918883
+      },
+      "windows": {
+        "clients": 2,
+        "requests": 24,
+        "successes": 24,
+        "elapsed_s": 4.81815040204674,
+        "success_rps": 4.981164554307988,
+        "status_counts": {
+          "200": 24
+        },
+        "invalid_200": 0,
+        "p50_s": 0.3929807199165225,
+        "p95_s": 0.4748825303744524,
+        "max_s": 0.535872055683285,
+        "audio_seconds_per_wall_second": 9.965105070112385
+      }
+    },
+    {
+      "sample_count": 1,
+      "duration_min_s": 5.0,
+      "duration_max_s": 5.0,
+      "full": {
+        "clients": 2,
+        "requests": 24,
+        "successes": 24,
+        "elapsed_s": 8.595793437212706,
+        "success_rps": 2.792063370915798,
+        "status_counts": {
+          "200": 24
+        },
+        "invalid_200": 0,
+        "p50_s": 0.7005206481553614,
+        "p95_s": 0.7945266367169096,
+        "max_s": 0.8014056882821023,
+        "audio_seconds_per_wall_second": 13.96031685457899
+      },
+      "windows": {
+        "clients": 2,
+        "requests": 24,
+        "successes": 24,
+        "elapsed_s": 8.198840886820108,
+        "success_rps": 2.9272430495121267,
+        "status_counts": {
+          "200": 24
+        },
+        "invalid_200": 0,
+        "p50_s": 0.7022892560344189,
+        "p95_s": 0.7788780744420364,
+        "max_s": 0.8032491579651833,
+        "audio_seconds_per_wall_second": 14.636215247560633
+      }
+    },
+    {
+      "sample_count": 1,
+      "duration_min_s": 10.0,
+      "duration_max_s": 10.0,
+      "full": {
+        "clients": 2,
+        "requests": 24,
+        "successes": 24,
+        "elapsed_s": 14.758284441195428,
+        "success_rps": 1.62620527444286,
+        "status_counts": {
+          "200": 24
+        },
+        "invalid_200": 0,
+        "p50_s": 1.2212607329711318,
+        "p95_s": 1.3211121940519661,
+        "max_s": 1.3682848177850246,
+        "audio_seconds_per_wall_second": 16.262052744428598
+      },
+      "windows": {
+        "clients": 2,
+        "requests": 24,
+        "successes": 24,
+        "elapsed_s": 19.43165516993031,
+        "success_rps": 1.23509808043213,
+        "status_counts": {
+          "200": 24
+        },
+        "invalid_200": 0,
+        "p50_s": 1.5880348880309612,
+        "p95_s": 1.7293518612161278,
+        "max_s": 1.7988370498642325,
+        "audio_seconds_per_wall_second": 12.350980804321301
+      }
+    },
+    {
+      "sample_count": 1,
+      "duration_min_s": 30.0,
+      "duration_max_s": 30.0,
+      "full": {
+        "clients": 1,
+        "requests": 12,
+        "successes": 12,
+        "elapsed_s": 17.9227648479864,
+        "success_rps": 0.669539554961476,
+        "status_counts": {
+          "200": 12
+        },
+        "invalid_200": 0,
+        "p50_s": 1.486781416926533,
+        "p95_s": 1.5673535203095526,
+        "max_s": 1.5895914356224239,
+        "audio_seconds_per_wall_second": 20.08618664884428
+      },
+      "windows": {
+        "clients": 1,
+        "requests": 12,
+        "successes": 12,
+        "elapsed_s": 30.49244549078867,
+        "success_rps": 0.3935400984360217,
+        "status_counts": {
+          "200": 12
+        },
+        "invalid_200": 0,
+        "p50_s": 2.546645852504298,
+        "p95_s": 2.641304062749259,
+        "max_s": 2.6527179409749806,
+        "audio_seconds_per_wall_second": 11.806202953080652
+      }
+    }
+  ],
+  "model_version": "7dd338a6442aa883",
+  "method": "closed-loop; warm; no retries"
+}

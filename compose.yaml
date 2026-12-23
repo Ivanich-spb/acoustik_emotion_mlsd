@@ -1,0 +1,19 @@
+services:
+  inference:
+    build: .
+    image: acoustik-emotion:hw4
+    ports:
+      - "127.0.0.1:18764:8000"
+    volumes:
+      - ./models/emotion:/app/models/emotion:ro
+    cpus: 2.0
+    mem_limit: 2g
+    pids_limit: 128
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped

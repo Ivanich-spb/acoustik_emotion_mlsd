@@ -1,0 +1,24 @@
+{
+  "model_version": "7dd338a6442aa883",
+  "method": "closed-loop; warm; no retries",
+  "sample_count": 1,
+  "duration_min_s": 30.0,
+  "duration_max_s": 30.0,
+  "scenarios": [
+    {
+      "clients": 1,
+      "requests": 12,
+      "successes": 12,
+      "elapsed_s": 19.230656462255865,
+      "success_rps": 0.6240036591341787,
+      "status_counts": {
+        "200": 12
+      },
+      "invalid_200": 0,
+      "p50_s": 1.593920368468389,
+      "p95_s": 1.677426682645455,
+      "max_s": 1.6813078518025577,
+      "audio_seconds_per_wall_second": 18.72010977402536
+    }
+  ]
+}
