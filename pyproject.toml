@@ -16,6 +16,11 @@ audio = [
     "soundfile",
     "faster-whisper",
 ]
+ml = [
+    "scikit-learn",
+    "scipy",
+    "lightgbm",
+]
 
 [tool.ruff]
 line-length = 100

@@ -1,0 +1,266 @@
+{
+  "baseline_logreg": {
+    "macro_f1_mean": 0.5183836544942003,
+    "macro_f1_std": 0.024099607118987783,
+    "fold_scores": [
+      0.5097873109621242,
+      0.5534589125201653,
+      0.5393391868062062,
+      0.4904452486521613,
+      0.49888761353034455
+    ]
+  },
+  "main_lgbm": {
+    "macro_f1_mean": 0.5267631838037609,
+    "macro_f1_std": 0.0134877059659448,
+    "fold_scores": [
+      0.5018945128881752,
+      0.5388794143871675,
+      0.5376267373423674,
+      0.524205022290248,
+      0.5312102321108464
+    ]
+  },
+  "main_lgbm_tuning": {
+    "search_space": [
+      {
+        "n_estimators": 200,
+        "learning_rate": 0.1,
+        "macro_f1_mean": 0.516603862971171,
+        "macro_f1_std": 0.004605220946612452
+      },
+      {
+        "n_estimators": 300,
+        "learning_rate": 0.1,
+        "macro_f1_mean": 0.5186653889055702,
+        "macro_f1_std": 0.004545624993673055
+      },
+      {
+        "n_estimators": 200,
+        "learning_rate": 0.2,
+        "macro_f1_mean": 0.5128130175040545,
+        "macro_f1_std": 0.005908588984430268
+      },
+      {
+        "n_estimators": 300,
+        "learning_rate": 0.05,
+        "macro_f1_mean": 0.519271373385695,
+        "macro_f1_std": 0.008654625322612044
+      },
+      {
+        "n_estimators": 500,
+        "learning_rate": 0.05,
+        "macro_f1_mean": 0.5189144961239435,
+        "macro_f1_std": 0.007315463410357877
+      }
+    ],
+    "selected": {
+      "n_estimators": 300,
+      "learning_rate": 0.05
+    },
+    "outer_folds": [
+      {
+        "selected": {
+          "n_estimators": 300,
+          "learning_rate": 0.05
+        },
+        "search_space": [
+          {
+            "n_estimators": 200,
+            "learning_rate": 0.1,
+            "macro_f1_mean": 0.5133179990064004,
+            "macro_f1_std": 0.011018159891363693
+          },
+          {
+            "n_estimators": 300,
+            "learning_rate": 0.1,
+            "macro_f1_mean": 0.5112281838555431,
+            "macro_f1_std": 0.01041076958694822
+          },
+          {
+            "n_estimators": 200,
+            "learning_rate": 0.2,
+            "macro_f1_mean": 0.5118413490085728,
+            "macro_f1_std": 0.008650091941907577
+          },
+          {
+            "n_estimators": 300,
+            "learning_rate": 0.05,
+            "macro_f1_mean": 0.5166657632534898,
+            "macro_f1_std": 0.012143918907221444
+          },
+          {
+            "n_estimators": 500,
+            "learning_rate": 0.05,
+            "macro_f1_mean": 0.5143048005517555,
+            "macro_f1_std": 0.013065791790032585
+          }
+        ]
+      },
+      {
+        "selected": {
+          "n_estimators": 500,
+          "learning_rate": 0.05
+        },
+        "search_space": [
+          {
+            "n_estimators": 200,
+            "learning_rate": 0.1,
+            "macro_f1_mean": 0.5176879923941784,
+            "macro_f1_std": 0.010610044945650455
+          },
+          {
+            "n_estimators": 300,
+            "learning_rate": 0.1,
+            "macro_f1_mean": 0.5180264559985316,
+            "macro_f1_std": 0.010359698927917495
+          },
+          {
+            "n_estimators": 200,
+            "learning_rate": 0.2,
+            "macro_f1_mean": 0.517157761917212,
+            "macro_f1_std": 0.006502487786682287
+          },
+          {
+            "n_estimators": 300,
+            "learning_rate": 0.05,
+            "macro_f1_mean": 0.5137266252620925,
+            "macro_f1_std": 0.007991022020494508
+          },
+          {
+            "n_estimators": 500,
+            "learning_rate": 0.05,
+            "macro_f1_mean": 0.5220500953187283,
+            "macro_f1_std": 0.008232112338165844
+          }
+        ]
+      },
+      {
+        "selected": {
+          "n_estimators": 300,
+          "learning_rate": 0.05
+        },
+        "search_space": [
+          {
+            "n_estimators": 200,
+            "learning_rate": 0.1,
+            "macro_f1_mean": 0.5146642293478201,
+            "macro_f1_std": 0.019318478273092188
+          },
+          {
+            "n_estimators": 300,
+            "learning_rate": 0.1,
+            "macro_f1_mean": 0.5166084031152421,
+            "macro_f1_std": 0.02227185306769239
+          },
+          {
+            "n_estimators": 200,
+            "learning_rate": 0.2,
+            "macro_f1_mean": 0.5105198743951948,
+            "macro_f1_std": 0.020447841144764837
+          },
+          {
+            "n_estimators": 300,
+            "learning_rate": 0.05,
+            "macro_f1_mean": 0.5212629185444873,
+            "macro_f1_std": 0.019974907576352223
+          },
+          {
+            "n_estimators": 500,
+            "learning_rate": 0.05,
+            "macro_f1_mean": 0.5173823647591732,
+            "macro_f1_std": 0.022081485211260247
+          }
+        ]
+      },
+      {
+        "selected": {
+          "n_estimators": 500,
+          "learning_rate": 0.05
+        },
+        "search_space": [
+          {
+            "n_estimators": 200,
+            "learning_rate": 0.1,
+            "macro_f1_mean": 0.5184037774417057,
+            "macro_f1_std": 0.01399442745638759
+          },
+          {
+            "n_estimators": 300,
+            "learning_rate": 0.1,
+            "macro_f1_mean": 0.5180577839162738,
+            "macro_f1_std": 0.013036125202410237
+          },
+          {
+            "n_estimators": 200,
+            "learning_rate": 0.2,
+            "macro_f1_mean": 0.5155499288543718,
+            "macro_f1_std": 0.008730319951638674
+          },
+          {
+            "n_estimators": 300,
+            "learning_rate": 0.05,
+            "macro_f1_mean": 0.5190165443431707,
+            "macro_f1_std": 0.016585948440692486
+          },
+          {
+            "n_estimators": 500,
+            "learning_rate": 0.05,
+            "macro_f1_mean": 0.5198834548596616,
+            "macro_f1_std": 0.016403388186939705
+          }
+        ]
+      },
+      {
+        "selected": {
+          "n_estimators": 300,
+          "learning_rate": 0.1
+        },
+        "search_space": [
+          {
+            "n_estimators": 200,
+            "learning_rate": 0.1,
+            "macro_f1_mean": 0.522698726882033,
+            "macro_f1_std": 0.010557296056733232
+          },
+          {
+            "n_estimators": 300,
+            "learning_rate": 0.1,
+            "macro_f1_mean": 0.5260021780483711,
+            "macro_f1_std": 0.01017621169372602
+          },
+          {
+            "n_estimators": 200,
+            "learning_rate": 0.2,
+            "macro_f1_mean": 0.5244607535332005,
+            "macro_f1_std": 0.012784832543035871
+          },
+          {
+            "n_estimators": 300,
+            "learning_rate": 0.05,
+            "macro_f1_mean": 0.5226330437317446,
+            "macro_f1_std": 0.010910989410327986
+          },
+          {
+            "n_estimators": 500,
+            "learning_rate": 0.05,
+            "macro_f1_mean": 0.5227072776556545,
+            "macro_f1_std": 0.01297555027613787
+          }
+        ]
+      }
+    ],
+    "inner_splits": 3
+  },
+  "illustrative_pilot_correlation": {
+    "n": 6171,
+    "excluded_emotion": "disgust (arousal неоднозначен по EDA)",
+    "spearman_r": 0.5635407778901869,
+    "p_value": 0.0,
+    "note": "Иллюстративная проверка на CREMA-D: бинарная метка высокий/низкий arousal использована как суррогат экспертной оценки за отсутствием реальной разметки. Не является порогом для прод-пилота."
+  },
+  "n_samples": 7442,
+  "n_speakers": 91,
+  "n_features": 43,
+  "n_splits": 5
+}
